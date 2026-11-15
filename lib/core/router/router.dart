@@ -1,8 +1,10 @@
 import 'package:e_store/core/di/get_it.dart';
 import 'package:e_store/core/router/routes.dart';
-import 'package:e_store/features/auth/presentation/cubit/login_cubit/login_cubit.dart';
+import 'package:e_store/features/auth/presentation/cubit/login_bloc/login_cubit.dart';
+import 'package:e_store/features/auth/presentation/cubit/register_bloc/register_cubit.dart';
 import 'package:e_store/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:e_store/features/auth/presentation/screens/login_screen.dart';
+import 'package:e_store/features/auth/presentation/screens/register_screen.dart';
 import 'package:e_store/features/course/presentation/cubit/course_cubit.dart';
 import 'package:e_store/features/course/presentation/screens/course_screen..dart';
 import 'package:e_store/features/details_course/presentation/cubit/course_details_cubit.dart';
@@ -49,6 +51,15 @@ class AppRouter {
           return BlocProvider(
             create: (_) => getIt<LoginCubit>(),
             child: const LoginScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.registerScreen,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (_) => getIt<RegisterCubit>(),
+            child: const RegisterScreen(),
           );
         },
       ),

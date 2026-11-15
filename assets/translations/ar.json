@@ -17,6 +17,8 @@
   "apple": "أبل",
   "or": "او",
   "forgot_password": "نسيت كلمة المرور؟",
+  "register": "تسجيل حساب جديد",
+  "confirm_password": "تأكيد كلمة المرور",
   "forgot_password_text": "نسيت كلمة المرور هل تريد استعادتها؟",
   "password": "كلمة المرور",
   "loginToContinue": "رحله التعلم  تسجيل الدخول للمتابعة",

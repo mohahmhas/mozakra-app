@@ -23,6 +23,8 @@ abstract final class LocaleKeys {
   static const activeGroups = 'active_groups';
   static const weeklyActivity = 'weekly_activity';
   static const forgotPassword = 'forgot_password';
+  static const register = 'register';
+  static const confirmPassword = 'confirm_password';
   static const forgotPasswordText = 'forgot_password_text';
   static const continueLearning = 'continue_learning';
   static const recentAchievements = 'recent_achievements';

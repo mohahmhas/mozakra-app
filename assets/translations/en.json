@@ -18,6 +18,8 @@
   "recent_achievements": "Recent Achievements",
   "google": "Google", 
   "forgot_password":"Forgot password?",
+  "register": "Register",
+  "confirm_password": "Confirm Password",
   "forgot_password_text":"Forgot password Do you want to reset it?",
   "signIn":"Sign In",
   "enter_your_password":"Enter your password",

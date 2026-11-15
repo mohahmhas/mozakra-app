@@ -16,7 +16,7 @@ import 'package:e_store/features/auth/domain/usecases/login_use_case.dart';
 import 'package:e_store/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:e_store/features/auth/domain/usecases/refresh_token_use_case.dart';
 import 'package:e_store/features/auth/domain/usecases/register_use_case.dart';
-import 'package:e_store/features/auth/presentation/cubit/login_cubit/login_cubit.dart';
+import 'package:e_store/features/auth/presentation/cubit/login_bloc/login_cubit.dart';
 import 'package:e_store/features/course/presentation/cubit/course_cubit.dart';
 import 'package:e_store/features/details_course/presentation/cubit/course_details_cubit.dart';
 import 'package:e_store/features/main_layout/presentation/cubit/cubit/bottom_nav_cubit.dart';
@@ -24,6 +24,7 @@ import 'package:e_store/features/onboarding_completed/presentation/cubit/onboard
 import 'package:e_store/features/otp/presentation/cubit/otp_cubit.dart';
 import 'package:e_store/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -55,7 +56,7 @@ void _registerBlocs() {
 
   getIt.registerLazySingleton(() => LocalizationCubit());
   // Feature level
-  getIt.registerFactory(()=>LoginCubit(loginUseCase: getIt<LoginUseCase>()));
+  getIt.registerFactory(() => LoginCubit(loginUseCase: getIt<LoginUseCase>()));
   getIt.registerFactory(() => BottomNavCubit());
   getIt.registerFactory(() => CourseDetailsCubit());
   getIt.registerFactory(() => CourseCubit());
@@ -68,7 +69,10 @@ void _registerServices() {}
 
 void _registerRepositories() {
   getIt.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(remoteDataSource: getIt<AuthRemoteDataSource>(),secureStorage: getIt<SecureStorageService>()),
+    () => AuthRepositoryImpl(
+      remoteDataSource: getIt<AuthRemoteDataSource>(),
+      secureStorage: getIt<SecureStorageService>(),
+    ),
   );
 }
 
@@ -78,10 +82,15 @@ void _registerDataSources() {
   );
 }
 
-void _registerNetwork() {
+void _registerNetwork() async {
   // Secure Storage
   getIt.registerLazySingleton<SecureStorageService>(SecureStorageService.new);
-  getIt.registerLazySingleton<PersistCookieJar>(() => PersistCookieJar());
+  final appDirectory = await getApplicationDocumentsDirectory();
+  getIt.registerLazySingleton<PersistCookieJar>(
+    () => PersistCookieJar(
+      storage: FileStorage('${appDirectory.path}/.cookies/'),
+    ),
+  );
   // Dio
   getIt.registerLazySingleton<Dio>(() {
     final dio = Dio(
@@ -125,35 +134,24 @@ void _registerNetwork() {
   /// getIt.registerFactory<OtpCubit>( OtpCubit.new, );
 }
 
-
 void _registerUseCases() {
   getIt.registerLazySingleton(
-    () => LoginUseCase(
-      repository: getIt<AuthRepository>(),
-    ),
+    () => LoginUseCase(repository: getIt<AuthRepository>()),
   );
 
   getIt.registerLazySingleton(
-    () => RegisterUseCase(
-      repository: getIt<AuthRepository>(),
-    ),
+    () => RegisterUseCase(repository: getIt<AuthRepository>()),
   );
 
   getIt.registerLazySingleton(
-    () => LogoutUseCase(
-      repository: getIt<AuthRepository>(),
-    ),
+    () => LogoutUseCase(repository: getIt<AuthRepository>()),
   );
 
   getIt.registerLazySingleton(
-    () => GetCurrentUserUseCase(
-      repository: getIt<AuthRepository>(),
-    ),
+    () => GetCurrentUserUseCase(repository: getIt<AuthRepository>()),
   );
 
   getIt.registerLazySingleton(
-    () => RefreshTokenUseCase(
-      repository: getIt<AuthRepository>(),
-    ),
+    () => RefreshTokenUseCase(repository: getIt<AuthRepository>()),
   );
 }

@@ -8,7 +8,7 @@ import 'package:e_store/core/theme/tokens/app_colors.dart';
 import 'package:e_store/core/theme/tokens/app_spacing.dart';
 import 'package:e_store/core/theme/app_text_styles.dart';
 import 'package:e_store/core/translations/locale_keys.dart';
-import 'package:e_store/features/auth/presentation/cubit/login_cubit/login_cubit.dart';
+import 'package:e_store/features/auth/presentation/cubit/login_bloc/login_cubit.dart';
 import 'package:e_store/features/auth/presentation/widgets/social_auth_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   late final FocusNode _passwordFocusNode;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   @override
+
   void initState() {
     super.initState();
     _emailController = TextEditingController();
@@ -50,6 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
     FocusScope.of(context).unfocus();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+    print("email: $email, password: $password");
     if (email.isEmpty || password.isEmpty) {
       return;
     }
@@ -110,6 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       borderColor: AppColors.lightGrey,
+                      controller: _emailController,
                     ),
                     const SizedBox(height: AppSpacing.space24),
                     Text(
@@ -125,19 +128,36 @@ class _LoginScreenState extends State<LoginScreen> {
                       textInputAction: TextInputAction.done,
                       borderColor: AppColors.lightGrey,
                       obscureText: true,
+                      controller: _passwordController,
                     ),
                     const SizedBox(height: AppSpacing.space24),
-                    InkWell(
-                      onTap: () {
-                        // Handle forgot password tap
-                        GoRouter.of(context).push(Routes.forgotPassword);
-                      },
-                      child: Text(
-                        LocaleKeys.forgotPassword.tr(),
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          color: context.textPrimary,
+                    Row(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            // Handle forgot password tap
+                            GoRouter.of(context).push(Routes.forgotPassword);
+                          },
+                          child: Text(
+                            LocaleKeys.forgotPassword.tr(),
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: context.textPrimary,
+                            ),
+                          ),
                         ),
-                      ),
+                        InkWell(
+                          onTap: () {
+                            // Handle forgot password tap
+                            GoRouter.of(context).push(Routes.registerScreen);
+                          },
+                          child: Text(
+                            LocaleKeys.register.tr(),
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: context.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.space24),
                     AppButton(

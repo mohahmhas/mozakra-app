@@ -18,7 +18,7 @@ class LoginCubit extends Cubit<LoginState> {
       final user = await _loginUseCase.call(email: email, password: password);
       emit(LoginSuccess(user: user));
     } on NetworkException catch (exception) {
-      emit(LoginFailure(message: exception.message));
+      emit(LoginFailure(message: "failed to login: ${exception.message}"));
     } catch (_) {
       emit(
         const LoginFailure(message: 'Something went wrong. Please try again.'),

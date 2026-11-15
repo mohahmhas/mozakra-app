@@ -4,6 +4,7 @@ class Routes {
   static const String splash = '/';
   static const onboarding = '/onboarding';
   static const String login = '/login';
+  static const String registerScreen = '/registerScreen';
   static const String otp = '/otp';
   static const String mainLayout = '/mainLayoutScreen';
   static const String homeScreen = '/home';
