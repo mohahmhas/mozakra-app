@@ -29,7 +29,6 @@ class _LoginScreenState extends State<LoginScreen> {
   late final FocusNode _passwordFocusNode;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   @override
-
   void initState() {
     super.initState();
     _emailController = TextEditingController();
