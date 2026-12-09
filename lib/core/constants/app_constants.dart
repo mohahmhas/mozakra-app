@@ -7,6 +7,8 @@ abstract final class AppConstants {
 
   static const String bearerPrefix = 'Bearer';
 
+  static const String deviceIdKey = 'device_id';
+
   static const String contentTypeJson = 'application/json';
 
   static const Duration connectTimeout = Duration(seconds: 15);
