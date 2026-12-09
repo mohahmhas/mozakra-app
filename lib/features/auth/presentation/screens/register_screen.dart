@@ -52,15 +52,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: AppSpacing.space4),
               Text(
                 LocaleKeys.loginToContinue.tr(),
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.darkBlue,
-                ),
+                style: AppTextStyles.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.space32),
               Row(
                 children: [
                   Expanded(
-                    flex: 3,
+                    flex: 2,
                     child: Column(
                       children: [
                         Text(
@@ -80,9 +78,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(),
+                  const SizedBox(width: AppSpacing.space16),
                   Expanded(
-                    flex: 3,
+                    flex: 2,
                     child: Column(
                       children: [
                         Text(
@@ -104,6 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.space24),
               Text(
                 LocaleKeys.emailOrPhoneNumber.tr(),
                 style: AppTextStyles.title18SemiBlod.copyWith(
