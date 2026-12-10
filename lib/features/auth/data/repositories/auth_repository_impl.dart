@@ -1,3 +1,4 @@
+import 'package:e_store/core/device/device_info_service.dart';
 import 'package:e_store/core/storage/secure_storage_service.dart';
 import 'package:e_store/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:e_store/features/auth/data/models/login_request_model.dart';
@@ -8,11 +9,14 @@ import 'package:e_store/features/auth/domain/repositories/auth_repository.dart';
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remoteDataSource;
   final SecureStorageService _secureStorage;
+  final DeviceInfoService _deviceInfoService;
   AuthRepositoryImpl({
     required AuthRemoteDataSource remoteDataSource,
     required SecureStorageService secureStorage,
+    required DeviceInfoService deviceInfoService,
   }) : _remoteDataSource = remoteDataSource,
-       _secureStorage = secureStorage;
+       _secureStorage = secureStorage,
+       _deviceInfoService = deviceInfoService;
   @override
   Future<UserEntity> getCurrentUser() async {
     final response = await _remoteDataSource.getCurrentUser();
@@ -52,10 +56,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
+     final deviceMetadata =
+        await _deviceInfoService.getDeviceMetadata();
     final request = RegisterRequestModel(
       name: name,
       email: email,
       password: password,
+      device: deviceMetadata,
     );
     final response = await _remoteDataSource.register(request);
     await _secureStorage.saveAccessToken(response.accessToken);

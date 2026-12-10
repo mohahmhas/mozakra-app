@@ -1,6 +1,8 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+import 'package:e_store/core/device/device_info_service.dart';
+import 'package:e_store/core/device/device_info_service_impl.dart';
 import 'package:e_store/core/network/api_client.dart';
 import 'package:e_store/core/network/interceptors/auth_interceptor.dart';
 import 'package:e_store/core/network/interceptors/logging_interceptor.dart';
@@ -65,13 +67,18 @@ void _registerBlocs() {
   getIt.registerFactory(() => OtpCubit());
 }
 
-void _registerServices() {}
+void _registerServices() {
+  getIt.registerLazySingleton<DeviceInfoService>(
+    () => DeviceInfoServiceImpl(secureStorage: getIt<SecureStorageService>()),
+  );
+}
 
 void _registerRepositories() {
   getIt.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       remoteDataSource: getIt<AuthRemoteDataSource>(),
       secureStorage: getIt<SecureStorageService>(),
+      deviceInfoService: getIt<DeviceInfoService>(),
     ),
   );
 }
