@@ -16,18 +16,44 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  late final TextEditingController _nameController;
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
+  late final TextEditingController _confirmPasswordController;
+
+  late final FocusNode _nameFocusNode;
   late final FocusNode _emailFocusNode;
   late final FocusNode _passwordFocusNode;
+  late final FocusNode _confirmPasswordFocusNode;
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   void initState() {
     super.initState();
+    _nameController = TextEditingController();
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
+    _confirmPasswordController = TextEditingController();
+
+    _nameFocusNode = FocusNode();
     _emailFocusNode = FocusNode();
     _passwordFocusNode = FocusNode();
+    _confirmPasswordFocusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+
+    _nameFocusNode.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    _confirmPasswordFocusNode.dispose();
+
+    super.dispose();
   }
 
   @override
@@ -36,124 +62,122 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: Scaffold(
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: AppSpacing.xxxl),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: AppSpacing.xxxl),
 
-              const Center(child: TitleApp()),
-              const SizedBox(height: AppSpacing.space32),
-              Text(
-                LocaleKeys.welcomeBack.tr(),
-                style: AppTextStyles.headlineLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.space4),
-              Text(
-                LocaleKeys.loginToContinue.tr(),
-                style: AppTextStyles.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.space32),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      children: [
-                        Text(
-                          LocaleKeys.confirmPassword.tr(),
-                          style: AppTextStyles.title18SemiBlod.copyWith(
-                            color: context.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.space8),
-                        AppTextFormField(
-                          hintText: LocaleKeys.enterYourPassword.tr(),
-                          keyboardType: TextInputType.text,
-                          textInputAction: TextInputAction.done,
-                          borderColor: AppColors.lightGrey,
-                          controller: _passwordController,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.space16),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      children: [
-                        Text(
-                          LocaleKeys.confirmPassword.tr(),
-                          style: AppTextStyles.title18SemiBlod.copyWith(
-                            color: context.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.space8),
-                        AppTextFormField(
-                          hintText: LocaleKeys.enterYourPassword.tr(),
-                          keyboardType: TextInputType.text,
-                          textInputAction: TextInputAction.done,
-                          borderColor: AppColors.lightGrey,
-                          controller: _passwordController,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.space24),
-              Text(
-                LocaleKeys.emailOrPhoneNumber.tr(),
-                style: AppTextStyles.title18SemiBlod.copyWith(
-                  color: context.textPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.space8),
-              AppTextFormField(
-                hintText: 'example@email.com',
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                borderColor: AppColors.lightGrey,
-                controller: _emailController,
-              ),
-              const SizedBox(height: AppSpacing.space24),
+                const Center(child: TitleApp()),
 
-              Text(
-                LocaleKeys.password.tr(),
-                style: AppTextStyles.title18SemiBlod.copyWith(
-                  color: context.textPrimary,
+                const SizedBox(height: AppSpacing.space32),
+
+                Text(
+                  LocaleKeys.welcomeBack.tr(),
+                  style: AppTextStyles.headlineLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.space8),
-              AppTextFormField(
-                hintText: LocaleKeys.enterYourPassword.tr(),
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.done,
-                borderColor: AppColors.lightGrey,
-                obscureText: true,
-                controller: _passwordController,
-              ),
-              const SizedBox(height: AppSpacing.space24),
-              Text(
-                LocaleKeys.confirmPassword.tr(),
-                style: AppTextStyles.title18SemiBlod.copyWith(
-                  color: context.textPrimary,
+
+                const SizedBox(height: AppSpacing.space4),
+
+                Text(
+                  LocaleKeys.loginToContinue.tr(),
+                  style: AppTextStyles.bodyMedium,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.space8),
-              AppTextFormField(
-                hintText: LocaleKeys.enterYourPassword.tr(),
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.done,
-                borderColor: AppColors.lightGrey,
-                obscureText: true,
-                controller: _passwordController,
-              ),
-            ],
+
+                const SizedBox(height: AppSpacing.space32),
+
+                // Name
+                _buildFieldTitle(LocaleKeys.fullName.tr()),
+
+                const SizedBox(height: AppSpacing.space8),
+
+                AppTextFormField(
+                  hintText: LocaleKeys.enterYourName.tr(),
+                  keyboardType: TextInputType.name,
+                  textInputAction: TextInputAction.next,
+                  borderColor: AppColors.lightGrey,
+                  controller: _nameController,
+                  focusNode: _nameFocusNode,
+                ),
+
+                const SizedBox(height: AppSpacing.space24),
+
+                // Email
+                _buildFieldTitle(LocaleKeys.email.tr()),
+
+                const SizedBox(height: AppSpacing.space8),
+
+                AppTextFormField(
+                  hintText: 'example@email.com',
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  borderColor: AppColors.lightGrey,
+                  controller: _emailController,
+                  focusNode: _emailFocusNode,
+                ),
+
+                const SizedBox(height: AppSpacing.space24),
+
+                // Password
+                _buildFieldTitle(LocaleKeys.password.tr()),
+
+                const SizedBox(height: AppSpacing.space8),
+
+                AppTextFormField(
+                  hintText: LocaleKeys.enterYourPassword.tr(),
+                  keyboardType: TextInputType.visiblePassword,
+                  textInputAction: TextInputAction.next,
+                  borderColor: AppColors.lightGrey,
+                  obscureText: true,
+                  controller: _passwordController,
+                  focusNode: _passwordFocusNode,
+                ),
+
+                const SizedBox(height: AppSpacing.space24),
+
+                // Confirm Password
+                _buildFieldTitle(LocaleKeys.confirmPassword.tr()),
+
+                const SizedBox(height: AppSpacing.space8),
+                AppTextFormField(
+                  hintText: LocaleKeys.enterYourPassword.tr(),
+                  keyboardType: TextInputType.visiblePassword,
+                  textInputAction: TextInputAction.done,
+                  borderColor: AppColors.lightGrey,
+                  obscureText: true,
+                  controller: _confirmPasswordController,
+                  focusNode: _confirmPasswordFocusNode,
+                ),
+
+                const SizedBox(height: AppSpacing.space32),
+
+                // Register button will be connected to RegisterCubit later.
+                const SizedBox(height: AppSpacing.space8),
+                AppTextFormField(
+                  hintText: LocaleKeys.enterYourPassword.tr(),
+                  keyboardType: TextInputType.text,
+                  textInputAction: TextInputAction.done,
+                  borderColor: AppColors.lightGrey,
+                  obscureText: true,
+                  controller: _passwordController,
+                ),
+
+                const SizedBox(height: AppSpacing.space24),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFieldTitle(String title) {
+    return Text(
+      title,
+      style: AppTextStyles.title18SemiBlod.copyWith(color: context.textPrimary),
     );
   }
 }

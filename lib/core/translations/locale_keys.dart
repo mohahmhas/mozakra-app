@@ -3,8 +3,12 @@ abstract final class LocaleKeys {
   static const hi = 'Hi';
   static const home = 'home';
   static const appName = 'Muzakara';
+  static const createAccount = 'create_account';
+  static const fullName = 'full_name';
+  static const enterYourName = 'enter_your_name';
   static const progress = 'Progress';
   static const courses = 'courses';
+  static const email = 'email';
   static const community = 'community';
   static const profile = 'profile';
   static const apple = 'apple';
