@@ -24,9 +24,13 @@ import 'package:e_store/features/course/presentation/cubit/course_cubit.dart';
 import 'package:e_store/features/details_course/presentation/cubit/course_details_cubit.dart';
 import 'package:e_store/features/main_layout/presentation/cubit/cubit/bottom_nav_cubit.dart';
 import 'package:e_store/features/onboarding_completed/presentation/cubit/onboarding_cubit.dart';
+import 'package:e_store/features/otp/data/datasources/otp_remote_data_source.dart';
+import 'package:e_store/features/otp/data/datasources/otp_remote_data_source_impl.dart';
+import 'package:e_store/features/otp/data/repositories/otp_repository_impl.dart';
 import 'package:e_store/features/otp/domain/repositories/otp_repository.dart';
 import 'package:e_store/features/otp/domain/usecases/resend_otpuse__case.dart';
 import 'package:e_store/features/otp/domain/usecases/veryfy_otp_use_case.dart';
+import 'package:e_store/features/otp/presentation/cubit/otp_cubit.dart';
 import 'package:e_store/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
@@ -45,8 +49,12 @@ Future<void> setupGetIt() async {
   /// DATASOURCES
   _registerDataSources();
 
+  _otpDataSources();
+
   /// REPOSITORIES
   _registerRepositories();
+
+  _otpRepositories();
 
   //UseCases
   _registerUseCases();
@@ -65,6 +73,15 @@ void _registerBlocs() {
   getIt.registerFactory(
     () => RegisterCubit(registerUseCase: getIt<RegisterUseCase>()),
   );
+
+  getIt.registerFactoryParam<OtpCubit, String, void>((email, _) {
+    print("email coming to verify: ${email}");
+    return OtpCubit(
+      verifyOtpUseCase: getIt<VerifyOtpUseCase>(),
+      resendOtpUseCase: getIt<ResendOtpUseCase>(),
+      email: email,
+    );
+  });
   getIt.registerFactory(() => BottomNavCubit());
   getIt.registerFactory(() => CourseDetailsCubit());
   getIt.registerFactory(() => CourseCubit());
@@ -94,7 +111,19 @@ void _registerDataSources() {
   );
 }
 
-void _registerNetwork() async {
+void _otpDataSources() {
+  getIt.registerLazySingleton<OtpRemoteDataSource>(
+    () => OtpRemoteDataSourceImpl(apiClient: getIt<ApiClient>()),
+  );
+}
+
+void _otpRepositories() {
+  getIt.registerLazySingleton<OtpRepository>(
+    () => OtpRepositoryImpl(remoteDataSource: getIt<OtpRemoteDataSource>()),
+  );
+}
+
+Future<void> _registerNetwork() async {
   // Secure Storage
   getIt.registerLazySingleton<SecureStorageService>(SecureStorageService.new);
   final appDirectory = await getApplicationDocumentsDirectory();
@@ -132,18 +161,6 @@ void _registerNetwork() async {
 
   // API Client
   getIt.registerLazySingleton<ApiClient>(() => ApiClient(dio: getIt<Dio>()));
-
-  /// Registers all BLoCs and Cubits. void _registerBlocs() {
-  // ------------------------------------------------------------ // App-level Cubits // ------------------------------------------------------------
-  //getIt.registerLazySingleton<ThemeCubit>( ThemeCubit.new, );
-  // getIt.registerLazySingleton<LocalizationCubit>( LocalizationCubit.new, );
-  //// ------------------------------------ // Feature-level Cubits // ----------------------
-  /// getIt.registerFactory<BottomNavCubit>( BottomNavCubit.new, );
-  /// getIt.registerFactory<CourseDetailsCubit>( CourseDetailsCubit.new, );
-  /// getIt.registerFactory<CourseCubit>( CourseCubit.new, );
-  /// getIt.registerFactory<SplashCubit>( SplashCubit.new, );
-  /// getIt.registerFactory<OnboardingCubit>( OnboardingCubit.new, );
-  /// getIt.registerFactory<OtpCubit>( OtpCubit.new, );
 }
 
 void _registerUseCases() {

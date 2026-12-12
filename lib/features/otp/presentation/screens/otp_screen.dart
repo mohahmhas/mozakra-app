@@ -1,3 +1,4 @@
+import 'package:e_store/core/router/routes.dart';
 import 'package:e_store/core/shared/helpers/app_padding.dart';
 import 'package:e_store/core/shared/helpers/spacing.dart';
 import 'package:e_store/core/shared/widgets/app_button.dart';
@@ -9,70 +10,95 @@ import 'package:e_store/features/otp/presentation/widgets/otp_input_field.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 class OtpScreen extends StatelessWidget {
-  const OtpScreen({super.key});
+  const OtpScreen({required this.email, super.key});
+
+  final String email;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Padding(
-        padding: AppPadding.screen,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            const SizedBox(height: AppSpacing.xxxl),
+    return BlocListener<OtpCubit, OtpState>(
+      listenWhen: (previous, current) =>
+          previous.isVerified != current.isVerified ||
+          previous.errorMessage != current.errorMessage,
+      listener: (context, state) {
+        if (state.isVerified) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(content: Text('Email verified successfully.')),
+            );
 
-            TitleApp(),
+          GoRouter.of(context).go(Routes.login);
+        }
 
-            SizedBox(height: 24),
+        if (state.errorMessage.isNotEmpty) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(state.errorMessage)));
+        }
+      },
+      child: Scaffold(
+        body: Padding(
+          padding: AppPadding.screen,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              const SizedBox(height: AppSpacing.xxxl),
 
-            Text(LocaleKeys.verify.tr()),
+              TitleApp(),
 
-            SizedBox(height: 8),
-            OtpPinField(
-              controller: PinInputController(),
-              onChanged: (value) => debugPrint(value),
-              onCompleted: (value) => debugPrint("is completed value:$value"),
-            ),
-            verticalSpace(25),
-            BlocBuilder<OtpCubit, OtpState>(
-              buildWhen: (p, c) =>
-                  p.secondsLeft != c.secondsLeft || p.canResend != c.canResend,
-              builder: (context, state) {
+              SizedBox(height: 24),
 
-                return TextButton(
-                  onPressed: state.canResend
-                      ? () {
-                          context.read<OtpCubit>().resendOtp();
-                        }
-                      : null,
-                  child: Text(
-                    state.canResend ? 'Resend Code' : '${state.secondsLeft}S',
-                  ),
-                );
-              },
-            ),
+              Text(LocaleKeys.verify.tr()),
 
-            const Spacer(),
-            BlocBuilder<OtpCubit, OtpState>(
-              buildWhen: (previous, current) =>
-                  previous.code != current.code ||
-                  previous.isLoading != current.isLoading,
-              builder: (context, state) {
-                return AppButton(
-                  text: LocaleKeys.verify.tr(),
-                  onPressed: () {
-                    // GoRouter.of(context).push(Routes.otp);
-                    context.read<OtpCubit>().verifyOtp();
-                  },
-                );
-              },
-            ),
-            verticalSpace(AppSpacing.space32),
-          ],
+              SizedBox(height: 8),
+              OtpPinField(
+                controller: PinInputController(),
+                onChanged: (value) => debugPrint(value),
+                onCompleted: (value) => debugPrint("is completed value:$value"),
+              ),
+              verticalSpace(25),
+              BlocBuilder<OtpCubit, OtpState>(
+                buildWhen: (p, c) =>
+                    p.secondsLeft != c.secondsLeft ||
+                    p.canResend != c.canResend,
+                builder: (context, state) {
+                  return TextButton(
+                    onPressed: state.canResend
+                        ? () {
+                            context.read<OtpCubit>().resendOtp();
+                          }
+                        : null,
+                    child: Text(
+                      state.canResend ? 'Resend Code' : '${state.secondsLeft}S',
+                    ),
+                  );
+                },
+              ),
+
+              const Spacer(),
+              BlocBuilder<OtpCubit, OtpState>(
+                buildWhen: (previous, current) =>
+                    previous.code != current.code ||
+                    previous.isVerifying != current.isVerifying,
+                builder: (context, state) {
+                  return AppButton(
+                    text: LocaleKeys.verify.tr(),
+                    onPressed: () {
+                      // GoRouter.of(context).push(Routes.otp);
+                      context.read<OtpCubit>().verifyOtp();
+                    },
+                  );
+                },
+              ),
+              verticalSpace(AppSpacing.space32),
+            ],
+          ),
         ),
       ),
     );

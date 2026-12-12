@@ -1,16 +1,22 @@
 part of 'otp_cubit.dart';
 
 class OtpState extends Equatable {
-  final String code;
+   final String code;
   final int secondsLeft;
   final bool canResend;
-  final bool isLoading;
+  final bool isVerifying;
+  final bool isResending;
+  final bool isVerified;
+  final String errorMessage;
 
   const OtpState({
     this.code = '',
     this.secondsLeft = 60,
     this.canResend = false,
-    this.isLoading = false,
+    this.isVerifying = false,
+    this.isResending = false,
+    this.isVerified = false,
+    this.errorMessage = '',
   });
 
   bool get isValid => code.length == 6;
@@ -19,16 +25,22 @@ class OtpState extends Equatable {
     String? code,
     int? secondsLeft,
     bool? canResend,
-    bool? isLoading,
+    bool? isVerifying,
+    bool? isResending,
+    bool? isVerified,
+    String? errorMessage, 
   }) {
     return OtpState(
       code: code ?? this.code,
       secondsLeft: secondsLeft ?? this.secondsLeft,
       canResend: canResend ?? this.canResend,
-      isLoading: isLoading ?? this.isLoading,
+      isVerifying: isVerifying ?? this.isVerifying,
+      isResending: isResending ?? this.isResending,
+      isVerified: isVerified ?? this.isVerified,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
 
   @override
-  List<Object> get props => [code, secondsLeft, canResend, isLoading];
+  List<Object> get props => [code, secondsLeft, canResend, isVerifying, isResending, isVerified, errorMessage];
 }

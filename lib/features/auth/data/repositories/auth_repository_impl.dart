@@ -56,8 +56,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-     final deviceMetadata =
-        await _deviceInfoService.getDeviceMetadata();
+    final deviceMetadata = await _deviceInfoService.getDeviceMetadata();
     final request = RegisterRequestModel(
       name: name,
       email: email,

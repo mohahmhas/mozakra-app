@@ -1,5 +1,6 @@
 import 'package:e_store/core/router/routes.dart';
 import 'package:e_store/core/shared/helpers/extensions.dart';
+import 'package:e_store/core/shared/input/app_input_config.dart';
 import 'package:e_store/core/shared/widgets/app_button.dart';
 import 'package:e_store/core/shared/widgets/app_text_form_field.dart';
 import 'package:e_store/core/shared/widgets/title_app.dart';
@@ -33,6 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
+  @override
   void initState() {
     super.initState();
     _nameController = TextEditingController();
@@ -61,7 +63,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _submitLogin() {
+  void _submitRegister() {
     FocusScope.of(context).unfocus();
 
     if (!_formKey.currentState!.validate()) {
@@ -69,7 +71,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     context.read<RegisterCubit>().register(
-      name: _nameController.text.trim(),
+      name: _nameController.text,
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
@@ -112,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: AppSpacing.xxxl),
+                      const SizedBox(height: AppSpacing.xxl),
 
                       const Center(child: TitleApp()),
 
@@ -140,6 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: AppSpacing.space8),
 
                       AppTextFormField(
+                        config: AppInputConfig.name,
                         hintText: LocaleKeys.enterYourName.tr(),
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
@@ -156,6 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: AppSpacing.space8),
 
                       AppTextFormField(
+                        config: AppInputConfig.email,
                         hintText: 'example@email.com',
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
@@ -172,6 +176,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: AppSpacing.space8),
 
                       AppTextFormField(
+                        config: AppInputConfig.password,
                         hintText: LocaleKeys.enterYourPassword.tr(),
                         keyboardType: TextInputType.visiblePassword,
                         textInputAction: TextInputAction.next,
@@ -188,6 +193,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       const SizedBox(height: AppSpacing.space8),
                       AppTextFormField(
+                        config: AppInputConfig.password,
                         hintText: LocaleKeys.enterYourPassword.tr(),
                         keyboardType: TextInputType.visiblePassword,
                         textInputAction: TextInputAction.done,
@@ -201,8 +207,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       // Register button will be connected to RegisterCubit later.
                       AppButton(
-                        text: LocaleKeys.signIn.tr(),
-                        onPressed: isLoading ? null : _submitLogin,
+                        text: LocaleKeys.register.tr(),
+                        onPressed: isLoading ? null : _submitRegister,
                       ),
                       const SizedBox(height: AppSpacing.space24),
                     ],

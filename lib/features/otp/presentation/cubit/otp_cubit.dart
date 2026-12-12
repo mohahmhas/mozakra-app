@@ -1,49 +1,109 @@
+import 'dart:async';
 import 'package:e_store/features/otp/domain/usecases/resend_otpuse__case.dart';
 import 'package:e_store/features/otp/domain/usecases/veryfy_otp_use_case.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'dart:async';
 
 part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
-  OtpCubit( this.email,  this.verifyOtpUseCase,  this.resendOtpUseCase) : super(OtpState());
+  OtpCubit({
+    required this.email,
+    required VerifyOtpUseCase verifyOtpUseCase,
+    required ResendOtpUseCase resendOtpUseCase,
+  }) : _verifyOtpUseCase = verifyOtpUseCase,
+       _resendOtpUseCase = resendOtpUseCase,
+       super(const OtpState()) {
+    startTimer();
+  }
+
+  final String email;
+  final VerifyOtpUseCase _verifyOtpUseCase;
+  final ResendOtpUseCase _resendOtpUseCase;
+
   Timer? _timer;
-   final String email;
-  final VerifyOtpUseCase verifyOtpUseCase;
-  final ResendOtpUseCase resendOtpUseCase;
+
   void startTimer() {
     _timer?.cancel();
 
     emit(state.copyWith(secondsLeft: 60, canResend: false));
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      final seconds = state.secondsLeft;
-
-      if (seconds <= 1) {
+      if (isClosed) {
         timer.cancel();
-
-        emit(state.copyWith(secondsLeft: 0, canResend: true));
-
         return;
       }
 
-      emit(state.copyWith(secondsLeft: seconds - 1));
+      if (state.secondsLeft <= 1) {
+        timer.cancel();
+        emit(state.copyWith(secondsLeft: 0, canResend: true));
+        return;
+      }
+
+      emit(state.copyWith(secondsLeft: state.secondsLeft - 1));
     });
   }
 
   void updateCode(String code) {
-    emit(state.copyWith(code: code));
+    emit(state.copyWith(code: code, errorMessage: ''));
   }
 
   Future<void> resendOtp() async {
-    startTimer();
+    if (!state.canResend || state.isResending) return;
 
-    // call api
+    emit(state.copyWith(isResending: true, errorMessage: ''));
+
+    try {
+      await _resendOtpUseCase.call(email: email);
+
+      if (isClosed) return;
+
+      // نبدأ الـ 60 ثانية بعد نجاح طلب إعادة الإرسال.
+      startTimer();
+
+      emit(state.copyWith(isResending: false));
+    } catch (_) {
+      if (isClosed) return;
+
+      emit(state.copyWith(
+        isResending: false,
+        errorMessage: 'Failed to resend verification code. Please try again.',
+      ));
+    }
   }
 
   Future<void> verifyOtp() async {
-    // call api
+    if (state.isVerifying || state.isVerified) return;
+
+    if (state.code.length != 6) {
+      emit(state.copyWith(
+        errorMessage: 'Please enter the complete verification code.',
+      ));
+      return;
+    }
+
+    emit(state.copyWith(isVerifying: true, errorMessage: ''));
+
+    try {
+      await _verifyOtpUseCase.call(
+        email: email,
+        code: state.code.trim(),
+      );
+
+      if (isClosed) return;
+
+      emit(state.copyWith(
+        isVerifying: false,
+        isVerified: true,
+      ));
+    } catch (_) {
+      if (isClosed) return;
+
+      emit(state.copyWith(
+        isVerifying: false,
+        errorMessage: 'Invalid or expired verification code.',
+      ));
+    }
   }
 
   @override

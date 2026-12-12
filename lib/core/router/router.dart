@@ -67,9 +67,10 @@ class AppRouter {
       GoRoute(
         path: Routes.otp,
         builder: (context, state) {
+          final email = state.extra as String;
           return BlocProvider(
-            create: (_) => getIt<OtpCubit>()..startTimer(),
-            child: const OtpScreen(),
+            create: (_) => getIt<OtpCubit>(param1: email)..startTimer(),
+            child: OtpScreen(email: email),
           );
         },
       ),
