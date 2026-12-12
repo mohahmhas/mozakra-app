@@ -1,3 +1,5 @@
+import 'package:e_store/features/otp/domain/usecases/resend_otpuse__case.dart';
+import 'package:e_store/features/otp/domain/usecases/veryfy_otp_use_case.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:async';
@@ -5,8 +7,11 @@ import 'dart:async';
 part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
-  OtpCubit() : super(OtpState());
+  OtpCubit( this.email,  this.verifyOtpUseCase,  this.resendOtpUseCase) : super(OtpState());
   Timer? _timer;
+   final String email;
+  final VerifyOtpUseCase verifyOtpUseCase;
+  final ResendOtpUseCase resendOtpUseCase;
   void startTimer() {
     _timer?.cancel();
 

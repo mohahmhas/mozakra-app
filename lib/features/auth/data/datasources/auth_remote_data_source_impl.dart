@@ -11,42 +11,51 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     : _apiClient = apiClient;
   final ApiClient _apiClient;
 
+  Map<String, dynamic> get _publicRequestExtra => {
+    AuthInterceptor.requiresAuthKey: false,
+    AuthInterceptor.skipRefreshKey: true,
+  };
   @override
   Future<AuthResponseModel> login(LoginRequestModel request) async {
-  final response = await _apiClient.post<Map<String, dynamic>>( 
-    '/auth/login', 
-    data: request.toJson(), 
-    extra: { AuthInterceptor.requiresAuthKey: false, },
-     ); 
-    return AuthResponseModel.fromJson( response.data!, );  }
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      '/auth/login',
+      data: request.toJson(),
+      extra: _publicRequestExtra,
+    );
+    return AuthResponseModel.fromJson(response.data!);
+  }
 
   @override
   Future<UserModel> getCurrentUser() async {
-    final response = await _apiClient.get<Map<String, dynamic>>( '/auth/me', );
-     final data = response.data!['data'] as Map<String, dynamic>;
-     return UserModel.fromJson(data);
+    final response = await _apiClient.get<Map<String, dynamic>>('/auth/me');
+    final data = response.data!['data'] as Map<String, dynamic>;
+    return UserModel.fromJson(data);
   }
 
   @override
-  Future<void> logout() async{
-   await _apiClient.post<Map<String, dynamic>>(
-     '/auth/logout', 
-     extra: { AuthInterceptor.requiresAuthKey: false, },
-      );
+  Future<void> logout() async {
+    await _apiClient.post<Map<String, dynamic>>(
+      '/auth/logout',
+      extra: {AuthInterceptor.skipRefreshKey: true},
+    );
   }
 
   @override
-  Future<RefreshResponseModel> refreshToken() async{
+  Future<RefreshResponseModel> refreshToken() async {
     final response = await _apiClient.post<Map<String, dynamic>>(
-       '/auth/refresh-token', extra: { AuthInterceptor.requiresAuthKey: false, }, ); 
-    return RefreshResponseModel.fromJson( response.data!, );
+      '/auth/refresh-token',
+      extra: _publicRequestExtra,
+    );
+    return RefreshResponseModel.fromJson(response.data!);
   }
 
   @override
-  Future<AuthResponseModel> register(RegisterRequestModel request) async{
-   final response = await _apiClient.post<Map<String, dynamic>>(
-     '/auth/register', data: request.toJson(), 
-   extra: { AuthInterceptor.requiresAuthKey: false, }, ); 
-   return AuthResponseModel.fromJson( response.data!, );
+  Future<AuthResponseModel> register(RegisterRequestModel request) async {
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      '/auth/register',
+      data: request.toJson(),
+      extra: _publicRequestExtra,
+    );
+    return AuthResponseModel.fromJson(response.data!);
   }
 }

@@ -19,11 +19,14 @@ import 'package:e_store/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:e_store/features/auth/domain/usecases/refresh_token_use_case.dart';
 import 'package:e_store/features/auth/domain/usecases/register_use_case.dart';
 import 'package:e_store/features/auth/presentation/cubit/login_bloc/login_cubit.dart';
+import 'package:e_store/features/auth/presentation/cubit/register_bloc/register_cubit.dart';
 import 'package:e_store/features/course/presentation/cubit/course_cubit.dart';
 import 'package:e_store/features/details_course/presentation/cubit/course_details_cubit.dart';
 import 'package:e_store/features/main_layout/presentation/cubit/cubit/bottom_nav_cubit.dart';
 import 'package:e_store/features/onboarding_completed/presentation/cubit/onboarding_cubit.dart';
-import 'package:e_store/features/otp/presentation/cubit/otp_cubit.dart';
+import 'package:e_store/features/otp/domain/repositories/otp_repository.dart';
+import 'package:e_store/features/otp/domain/usecases/resend_otpuse__case.dart';
+import 'package:e_store/features/otp/domain/usecases/veryfy_otp_use_case.dart';
 import 'package:e_store/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
@@ -59,12 +62,14 @@ void _registerBlocs() {
   getIt.registerLazySingleton(() => LocalizationCubit());
   // Feature level
   getIt.registerFactory(() => LoginCubit(loginUseCase: getIt<LoginUseCase>()));
+  getIt.registerFactory(
+    () => RegisterCubit(registerUseCase: getIt<RegisterUseCase>()),
+  );
   getIt.registerFactory(() => BottomNavCubit());
   getIt.registerFactory(() => CourseDetailsCubit());
   getIt.registerFactory(() => CourseCubit());
   getIt.registerFactory(() => SplashCubit());
   getIt.registerFactory(() => OnboardingCubit());
-  getIt.registerFactory(() => OtpCubit());
 }
 
 void _registerServices() {
@@ -160,5 +165,11 @@ void _registerUseCases() {
 
   getIt.registerLazySingleton(
     () => RefreshTokenUseCase(repository: getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ResendOtpUseCase(repository: getIt<OtpRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => VerifyOtpUseCase(repository: getIt<OtpRepository>()),
   );
 }
