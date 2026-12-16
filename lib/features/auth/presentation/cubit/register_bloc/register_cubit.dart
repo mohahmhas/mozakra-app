@@ -18,19 +18,19 @@ class RegisterCubit extends Cubit<RegisterState> {
   }) async {
     emit(RegisterLoading());
     try {
-      // final user = await _registerUseCase.call(
-      //   name: name,
-      //   email: email,
-      //   password: password,
-      // );
-      UserEntity user = UserEntity(
-        id: '1',
+      final user = await _registerUseCase.call(
         name: name,
         email: email,
-        role: UserRole.student,
-        avatar: name[0].toUpperCase(),
-        bio: 'Student at E-Store',
+        password: password,
       );
+      // UserEntity user = UserEntity(
+      //   id: '1',
+      //   name: name,
+      //   email: email,
+      //   role: UserRole.student,
+      //   avatar: name[0].toUpperCase(),
+      //   bio: 'Student at E-Store',
+      // );
       emit(RegisterSuccess(user: user));
     } catch (_) {
       emit(
