@@ -91,9 +91,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
             );
-          GoRouter.of(context).go(
+
+          //i want hide the snackbar after 2 seconds
+          Future.delayed(const Duration(seconds: 2), () {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          });
+
+          if (state.user.verificationRequired) {
+            final message = state.user.emailSent
+                ? 'A verification email has been sent to ${state.user.email}. Please check your inbox and follow the instructions to verify your account.'
+                : 'Your account has been created successfully. Please verify your email address to complete the registration process.';
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(message)));
+          }
+
+          context.go(
             Routes.otp,
-            extra: state.user.email,
+            extra: {
+              'email': state.user.email,
+              'emailSent': state.user.emailSent,
+            },
           ); // Navigate to verification screen and pass email
         }
         if (state is RegisterFailure) {

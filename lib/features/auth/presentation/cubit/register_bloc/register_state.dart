@@ -12,7 +12,7 @@ final class RegisterInitial extends RegisterState {}
 final class RegisterLoading extends RegisterState {}
 
 final class RegisterSuccess extends RegisterState {
-  final UserEntity user;
+  final RegisterResultEntity user;
   const RegisterSuccess({required this.user});
   @override
   List<Object> get props => [user];

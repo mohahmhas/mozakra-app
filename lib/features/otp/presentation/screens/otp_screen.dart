@@ -14,9 +14,10 @@ import 'package:go_router/go_router.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 class OtpScreen extends StatelessWidget {
-  const OtpScreen({required this.email, super.key});
+  const OtpScreen({required this.email, required this.emailSent, super.key});
 
   final String email;
+  final bool emailSent;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +57,11 @@ class OtpScreen extends StatelessWidget {
 
               Text(LocaleKeys.verify.tr()),
 
+              SizedBox(height: 8),
+              if (!emailSent)
+                const Text(
+                  'We could not send the verification code. Please resend it.',
+                ),
               SizedBox(height: 8),
               OtpPinField(
                 controller: PinInputController(),

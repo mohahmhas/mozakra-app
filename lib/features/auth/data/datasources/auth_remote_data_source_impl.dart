@@ -4,6 +4,7 @@ import 'package:e_store/features/auth/data/datasources/auth_remote_data_source.d
 import 'package:e_store/features/auth/data/models/login_request_model.dart';
 import 'package:e_store/features/auth/data/models/login_response_model.dart';
 import 'package:e_store/features/auth/data/models/register_request_model.dart';
+import 'package:e_store/features/auth/data/models/register_response_model.dart';
 import 'package:e_store/features/auth/data/models/user_model.dart';
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -50,12 +51,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthResponseModel> register(RegisterRequestModel request) async {
+  Future<RegisterResponseModel> register(RegisterRequestModel request) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
       '/auth/register',
       data: request.toJson(),
       extra: _publicRequestExtra,
     );
-    return AuthResponseModel.fromJson(response.data!);
+    return RegisterResponseModel.fromJson(response.data!);
   }
 }

@@ -1,5 +1,4 @@
-import 'package:e_store/core/enums/user_rols.dart';
-import 'package:e_store/features/auth/domain/entities/user_entity.dart';
+import 'package:e_store/features/auth/domain/entities/register_result_entity.dart';
 import 'package:e_store/features/auth/domain/usecases/register_use_case.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' show Cubit;
@@ -23,14 +22,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         email: email,
         password: password,
       );
-      // UserEntity user = UserEntity(
-      //   id: '1',
-      //   name: name,
-      //   email: email,
-      //   role: UserRole.student,
-      //   avatar: name[0].toUpperCase(),
-      //   bio: 'Student at E-Store',
-      // );
+      
       emit(RegisterSuccess(user: user));
     } catch (_) {
       emit(

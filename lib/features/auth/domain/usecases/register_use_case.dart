@@ -1,4 +1,4 @@
-import 'package:e_store/features/auth/domain/entities/user_entity.dart';
+import 'package:e_store/features/auth/domain/entities/register_result_entity.dart';
 import 'package:e_store/features/auth/domain/repositories/auth_repository.dart';
 
 class RegisterUseCase {
@@ -6,7 +6,7 @@ class RegisterUseCase {
   RegisterUseCase({required AuthRepository repository})
     : _repository = repository;
 
-  Future<UserEntity> call({
+  Future<RegisterResultEntity> call({
     required String name,
     required String email,
     required String password,

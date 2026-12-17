@@ -3,6 +3,7 @@ import 'package:e_store/core/storage/secure_storage_service.dart';
 import 'package:e_store/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:e_store/features/auth/data/models/login_request_model.dart';
 import 'package:e_store/features/auth/data/models/register_request_model.dart';
+import 'package:e_store/features/auth/domain/entities/register_result_entity.dart';
 import 'package:e_store/features/auth/domain/entities/user_entity.dart';
 import 'package:e_store/features/auth/domain/repositories/auth_repository.dart';
 
@@ -51,7 +52,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<UserEntity> register({
+  Future<RegisterResultEntity> register({
     required String name,
     required String email,
     required String password,
@@ -64,7 +65,14 @@ class AuthRepositoryImpl implements AuthRepository {
       device: deviceMetadata,
     );
     final response = await _remoteDataSource.register(request);
-    await _secureStorage.saveAccessToken(response.accessToken);
-    return response.user.toEntity();
+
+  return RegisterResultEntity(
+    id: response.user.id,
+    name: response.user.name,
+    email: response.user.email,
+    verificationRequired: response.verificationRequired,
+    emailSent: response.emailSent,
+  );
+
   }
 }
