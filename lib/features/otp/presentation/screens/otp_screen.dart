@@ -65,8 +65,12 @@ class OtpScreen extends StatelessWidget {
               SizedBox(height: 8),
               OtpPinField(
                 controller: PinInputController(),
-                onChanged: (value) => debugPrint(value),
-                onCompleted: (value) => debugPrint("is completed value:$value"),
+                onChanged: (value) => {
+                  context.read<OtpCubit>().updateCode(value),
+                },
+                onCompleted: (value) => {
+                  context.read<OtpCubit>().updateCode(value),
+                },
               ),
               verticalSpace(25),
               BlocBuilder<OtpCubit, OtpState>(
@@ -98,6 +102,9 @@ class OtpScreen extends StatelessWidget {
                     onPressed: () {
                       // GoRouter.of(context).push(Routes.otp);
                       context.read<OtpCubit>().verifyOtp();
+                      if (state.isVerified) {
+                        GoRouter.of(context).go(Routes.login);
+                      }
                     },
                   );
                 },

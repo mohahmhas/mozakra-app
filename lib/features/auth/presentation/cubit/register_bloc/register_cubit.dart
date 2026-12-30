@@ -22,9 +22,10 @@ class RegisterCubit extends Cubit<RegisterState> {
         email: email,
         password: password,
       );
-      
+
       emit(RegisterSuccess(user: user));
-    } catch (_) {
+    } catch (e) {
+      print('RegisterCubit: register error: $e');
       emit(
         const RegisterFailure(
           message: 'Something went wrong. Please try again.',

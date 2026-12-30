@@ -13,6 +13,7 @@ class RegisterResponseModel {
   });
 
   factory RegisterResponseModel.fromJson(Map<String, dynamic> json) {
+    
     return RegisterResponseModel(
       user: UserModel.fromJson(
         json['user'] as Map<String, dynamic>,

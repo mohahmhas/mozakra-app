@@ -57,6 +57,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       data: request.toJson(),
       extra: _publicRequestExtra,
     );
-    return RegisterResponseModel.fromJson(response.data!);
+    final data = response.data!['data'] as Map<String, dynamic>;
+    return RegisterResponseModel.fromJson(data);
   }
 }

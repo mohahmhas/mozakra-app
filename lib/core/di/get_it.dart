@@ -74,14 +74,14 @@ void _registerBlocs() {
     () => RegisterCubit(registerUseCase: getIt<RegisterUseCase>()),
   );
 
-  getIt.registerFactoryParam<OtpCubit, String, void>((email, _) {
-    print("email coming to verify: ${email}");
-    return OtpCubit(
-      verifyOtpUseCase: getIt<VerifyOtpUseCase>(),
-      resendOtpUseCase: getIt<ResendOtpUseCase>(),
-      email: email,
-    );
-  });
+  getIt.registerFactoryParam<OtpCubit, String, bool>(
+  (email, emailSent) => OtpCubit(
+    email: email,
+    emailSent: emailSent,
+    verifyOtpUseCase: getIt<VerifyOtpUseCase>(),
+    resendOtpUseCase: getIt<ResendOtpUseCase>(),
+  ),
+);
   getIt.registerFactory(() => BottomNavCubit());
   getIt.registerFactory(() => CourseDetailsCubit());
   getIt.registerFactory(() => CourseCubit());

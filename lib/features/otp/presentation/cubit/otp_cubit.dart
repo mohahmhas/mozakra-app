@@ -9,14 +9,19 @@ part 'otp_state.dart';
 class OtpCubit extends Cubit<OtpState> {
   OtpCubit({
     required this.email,
+    this.emailSent = true,
     required VerifyOtpUseCase verifyOtpUseCase,
     required ResendOtpUseCase resendOtpUseCase,
   }) : _verifyOtpUseCase = verifyOtpUseCase,
        _resendOtpUseCase = resendOtpUseCase,
        super(const OtpState()) {
-    startTimer();
+    if (emailSent) {
+      startTimer();
+    } else {
+      emit(state.copyWith(secondsLeft: 0, canResend: true));
+    }
   }
-
+  final bool emailSent;
   final String email;
   final VerifyOtpUseCase _verifyOtpUseCase;
   final ResendOtpUseCase _resendOtpUseCase;
@@ -65,10 +70,12 @@ class OtpCubit extends Cubit<OtpState> {
     } catch (_) {
       if (isClosed) return;
 
-      emit(state.copyWith(
-        isResending: false,
-        errorMessage: 'Failed to resend verification code. Please try again.',
-      ));
+      emit(
+        state.copyWith(
+          isResending: false,
+          errorMessage: 'Failed to resend verification code. Please try again.',
+        ),
+      );
     }
   }
 
@@ -76,33 +83,32 @@ class OtpCubit extends Cubit<OtpState> {
     if (state.isVerifying || state.isVerified) return;
 
     if (state.code.length != 6) {
-      emit(state.copyWith(
-        errorMessage: 'Please enter the complete verification code.',
-      ));
+      emit(
+        state.copyWith(
+          errorMessage: 'Please enter the complete verification code.',
+        ),
+      );
       return;
     }
 
     emit(state.copyWith(isVerifying: true, errorMessage: ''));
 
     try {
-      await _verifyOtpUseCase.call(
-        email: email,
-        code: state.code.trim(),
-      );
+      await _verifyOtpUseCase.call(email: email, code: state.code.trim());
 
       if (isClosed) return;
 
-      emit(state.copyWith(
-        isVerifying: false,
-        isVerified: true,
-      ));
+      emit(state.copyWith(isVerifying: false, isVerified: true));
+      
     } catch (_) {
       if (isClosed) return;
 
-      emit(state.copyWith(
-        isVerifying: false,
-        errorMessage: 'Invalid or expired verification code.',
-      ));
+      emit(
+        state.copyWith(
+          isVerifying: false,
+          errorMessage: 'Invalid or expired verification code.',
+        ),
+      );
     }
   }
 

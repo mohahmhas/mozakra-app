@@ -92,11 +92,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             );
 
-          //i want hide the snackbar after 2 seconds
-          Future.delayed(const Duration(seconds: 2), () {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          });
-
+         
           if (state.user.verificationRequired) {
             final message = state.user.emailSent
                 ? 'A verification email has been sent to ${state.user.email}. Please check your inbox and follow the instructions to verify your account.'
