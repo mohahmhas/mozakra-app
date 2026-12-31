@@ -28,6 +28,8 @@ class SecureStorageService {
     return _storage.read(key: AppConstants.deviceIdKey);
   }
 
+
+
   Future<void> clear() async {
     await _storage.deleteAll();
   }

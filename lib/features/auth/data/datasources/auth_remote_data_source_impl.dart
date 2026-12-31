@@ -39,6 +39,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       '/auth/logout',
       extra: {AuthInterceptor.skipRefreshKey: true},
     );
+    
   }
 
   @override

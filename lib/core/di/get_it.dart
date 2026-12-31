@@ -19,6 +19,7 @@ import 'package:e_store/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:e_store/features/auth/domain/usecases/refresh_token_use_case.dart';
 import 'package:e_store/features/auth/domain/usecases/register_use_case.dart';
 import 'package:e_store/features/auth/presentation/cubit/login_bloc/login_cubit.dart';
+import 'package:e_store/features/auth/presentation/cubit/logout_bloc/logout_cubit.dart';
 import 'package:e_store/features/auth/presentation/cubit/register_bloc/register_cubit.dart';
 import 'package:e_store/features/course/presentation/cubit/course_cubit.dart';
 import 'package:e_store/features/details_course/presentation/cubit/course_details_cubit.dart';
@@ -72,6 +73,9 @@ void _registerBlocs() {
   getIt.registerFactory(() => LoginCubit(loginUseCase: getIt<LoginUseCase>()));
   getIt.registerFactory(
     () => RegisterCubit(registerUseCase: getIt<RegisterUseCase>()),
+  );
+  getIt.registerFactory(
+    () => LogoutCubit(logoutUseCase: getIt<LogoutUseCase>()),
   );
 
   getIt.registerFactoryParam<OtpCubit, String, bool>(

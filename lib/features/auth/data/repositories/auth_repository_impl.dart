@@ -29,7 +29,11 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final request = LoginRequestModel(email: email, password: password);
+    final request = LoginRequestModel(
+      email: email,
+      password: password,
+      device: await _deviceInfoService.getDeviceMetadata(),
+    );
     final response = await _remoteDataSource.login(request);
     await _secureStorage.saveAccessToken(response.accessToken);
     return response.user.toEntity();
@@ -39,6 +43,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() async {
     try {
       await _remoteDataSource.logout();
+
+      await _secureStorage.deleteAccessToken();
     } finally {
       await _secureStorage.deleteAccessToken();
     }
@@ -66,13 +72,12 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     final response = await _remoteDataSource.register(request);
 
-  return RegisterResultEntity(
-    id: response.user.id,
-    name: response.user.name,
-    email: response.user.email,
-    verificationRequired: response.verificationRequired,
-    emailSent: response.emailSent,
-  );
-
+    return RegisterResultEntity(
+      id: response.user.id,
+      name: response.user.name,
+      email: response.user.email,
+      verificationRequired: response.verificationRequired,
+      emailSent: response.emailSent,
+    );
   }
 }
